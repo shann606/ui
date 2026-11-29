@@ -45,16 +45,16 @@ function sendMessage() {
 
 async function handleQuery(message, query) {
 
-//aiMessage("Thinking... Please wait.... ")
+    //aiMessage("Thinking... Please wait.... ")
 
     console.log('printing the query type ::' + query);
 
-   
+
 
     if (query == 'general') {
         queryType = 'general';
         genralQuery(message);
-    
+
 
     } else if (query == 'expense') {
 
@@ -67,21 +67,30 @@ async function handleQuery(message, query) {
         else {
 
             createExpense(message);
-			
+
 
         }
 
 
 
+    } else if (query == 'spendings') {
+
+        queryType = 'spendings';
+        console.log("coming here for analse" + message)
+
+        analyseQuery(message);
+
+
+
     }
 
-   
+
 }
 
 async function genralQuery(message) {
 
     try {
-		const { loader, loaderInterval } = showLoader();
+        const { loader, loaderInterval } = showLoader();
         const response = await fetch(
             '/api/v1/aiservice/general?message=' + encodeURIComponent(message)
         );
@@ -92,7 +101,7 @@ async function genralQuery(message) {
 
             aiMessage(await response.text());
 
-			clearLoader(loader, loaderInterval);
+            clearLoader(loader, loaderInterval);
 
 
         }
@@ -118,7 +127,7 @@ async function createExpense(message) {
     console.log("are we getting the user id :::" + userId);
 
     try {
-		const { loader, loaderInterval } = showLoader();
+        const { loader, loaderInterval } = showLoader();
         const response = await fetch(
             '/api/v1/aiservice/addexpense?message=' + encodeURIComponent(message), {
 
@@ -140,7 +149,7 @@ async function createExpense(message) {
 
             aiMessage(await response.text());
 
-			clearLoader(loader, loaderInterval);
+            clearLoader(loader, loaderInterval);
 
 
         }
@@ -157,6 +166,53 @@ async function createExpense(message) {
 
 }
 
+
+async function analyseQuery(message) {
+	
+	const userId = document.getElementById("userId").value;
+
+	   console.log("are we getting the user id :::" + userId);
+
+    try {
+        const { loader, loaderInterval } = showLoader();
+
+        const response = await fetch(
+            '/api/v1/aiservice/analyse?message=' + encodeURIComponent(message), {
+
+            method: "GET",
+            headers: {
+
+                "X-UserId": userId
+            }
+
+
+
+        }
+
+        );
+
+        if (!response.ok) {
+            throw new Error(`Request failed: ${response.status}`);
+        } else {
+
+            aiMessage(await response.text());
+
+            clearLoader(loader, loaderInterval);
+
+
+        }
+
+    } catch (error) {
+        console.error(error);
+
+        // Show error instead of leaving "Thinking..."
+        aiMessage("Sorry, something went wrong. Please try again.");
+    }
+
+
+
+
+}
 
 
 function aiMessage(result) {
